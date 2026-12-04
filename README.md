@@ -39,7 +39,7 @@ ClaudeCheck 的浏览器插件（Chrome / Edge / Firefox，Manifest V3），VS C
 - DNS 泄露：`bash.ws`、`edns.ip-api.com`
 - WebRTC：`stun.cloudflare.com`、`stun.l.google.com`
 
-后台巡检只请求 `claude.ai/cdn-cgi/trace`。
+后台巡检只请求 `claude.ai/cdn-cgi/trace`。出口 IP 在两家商店的定义里属于「位置」类数据，已在 Firefox `data_collection_permissions` 与 Chrome 隐私表单中如实声明。完整说明见 [PRIVACY.md](./PRIVACY.md)。
 
 ## 本地加载
 
@@ -59,6 +59,7 @@ npm test               # 单元测试（含引擎一致性、权限与品牌守�
 npm run package        # 输出 dist/ 下的 Chromium 与 Firefox 两个 ZIP
 npm run icons          # 重新生成图标
 npm run sync-engine    # 从 ../ClaudeCheck 同步检测引擎
+npm run store-assets   # 用演示数据渲染商店截图、宣传图和演示视频（需 Chrome Canary 与 ffmpeg）
 ```
 
 `browser/src/vendor/env-check.js` 是从 ClaudeCheck 同步过来的，**不要在本仓库直接修改**：先改上游并提交，再运行 `npm run sync-engine`。测试会校验文件哈希。

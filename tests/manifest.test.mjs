@@ -54,6 +54,8 @@ test("source manifest loads unpacked in both engines; store builds keep only the
   assert.deepEqual(manifest.background, { service_worker: "src/background.js", scripts: ["src/background.js"], type: "module" });
   assert.equal(manifest.browser_specific_settings.gecko.id, "claudecheck@gm365");
   assert.equal(manifest.browser_specific_settings.gecko.strict_min_version, "142.0");
+  // 出口 IP 会发给 IP 归属查询服务：两家商店都把 IP 归入「位置」类数据，必须如实声明
+  assert.deepEqual(manifest.browser_specific_settings.gecko.data_collection_permissions, { required: ["locationInfo"] });
   const snapshot = JSON.stringify(manifest);
   const cr = buildChromiumManifest(manifest);
   const ff = buildFirefoxManifest(manifest);
@@ -80,4 +82,12 @@ test("every permissions.request is the first await of its async function (Firefo
   assert.equal(/onclick:\s*rescan|addEventListener\("click",\s*rescan/.test(src), false, "click handlers must use startScan");
   // startScan 内部调用 permissions.request，只能作为点击处理函数传入，不能在其他 await 之后被直接调用
   assert.deepEqual(src.match(/\bstartScan\(/g), ["startScan("], "startScan may only be referenced as a click handler");
+});
+
+test("popup never passes possibly-null blocks straight to replaceChildren", () => {
+  const src = fs.readFileSync(path.join(root, "browser/src/popup.js"), "utf8");
+  for (const m of src.matchAll(/replaceChildren\(([\s\S]*?)\);/g)) {
+    const args = m[1];
+    if (/todoBlock\(\)|hostsBlock\(\)/.test(args)) assert.match(args, /\.filter\(Boolean\)/, "null blocks render as the text 'null'");
+  }
 });

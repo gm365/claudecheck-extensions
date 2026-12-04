@@ -384,13 +384,16 @@ function render() {
     app.replaceChildren(idleHero());
     return;
   }
+  // 无待处理项或未授权时部分区块为 null，replaceChildren 会把 null 渲染成文字，必须先过滤
   app.replaceChildren(
-    hero(),
-    scores(),
-    todoBlock(),
-    hostsBlock(),
-    itemsBlock("网络检测项", report.result.network.items, 4),
-    itemsBlock("本地指纹项", report.result.local.items, 5),
+    ...[
+      hero(),
+      scores(),
+      todoBlock(),
+      hostsBlock(),
+      itemsBlock("网络检测项", report.result.network.items, 4),
+      itemsBlock("本地指纹项", report.result.local.items, 5),
+    ].filter(Boolean),
   );
 }
 
