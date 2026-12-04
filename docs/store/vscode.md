@@ -1,5 +1,7 @@
 # ClaudeCheck for VS Code 发布手册
 
+> 状态（2026-12-04）：Open VSX 已上线 v0.1.0 <https://open-vsx.org/extension/gm365/claudecheck>；命名空间认领 issue：<https://github.com/EclipseFdn/open-vsx.org/issues/16728>（Option 3，待补 Claim evidence）。VS Code Marketplace 待建发布者。
+
 适用版本：v0.1.0（`vscode/`）。同一个 `.vsix` 发布到 **VS Code Marketplace**（VS Code）和 **Open VSX**（Cursor、Windsurf、VSCodium、Kiro 等分支）。
 
 ## 一、发布前自检
@@ -49,7 +51,9 @@ npm run vscode:create-namespace          # 仅首次：命名空间 gm365 还不
 npm run vscode:package && npm run vscode:publish-ovsx
 ```
 
-发布后地址为 `https://open-vsx.org/extension/gm365/claudecheck`。命名空间默认未验证，可在 Open VSX 申请认领 `gm365` 命名空间（提交 GitHub issue），获得「已验证」标识。
+发布后地址为 `https://open-vsx.org/extension/gm365/claudecheck`。命名空间默认未验证，可在 Open VSX 申请认领 `gm365` 命名空间（提交 GitHub issue），获得「已验证」标识。表单里各选项下的子选项是说明文字，提交后不会保存，必须在 **Claim evidence** 里写明依据。
+
+令牌只需「发布」权限即可；创建命名空间请在网页的 NAMESPACES「+」里完成（只有发布权限的令牌调用创建接口会返回 401 Invalid access token）。
 
 ## 五、上线后
 
