@@ -4,6 +4,7 @@ import { fetchTrace, HOST_ORIGINS, mergeTraceMeta, probeTargets } from "./lib/pr
 import {
   collectLocalSignals,
   countryLabel,
+  enrichWebRTC,
   evaluateCheck,
   lookupIpMetadata,
   maskIp,
@@ -103,9 +104,12 @@ async function scan(granted) {
       collectLocalSignals(),
       webrtcPolicy(),
     ]);
-    const meta = trace.ok && trace.ip ? await lookupIpMetadata(trace.ip, 3500) : null;
+    const [meta, webrtcInfo] = await Promise.all([
+      trace.ok && trace.ip ? lookupIpMetadata(trace.ip, 3500) : null,
+      enrichWebRTC(webrtc, { exitIp: trace.ok ? trace.ip : overseas?.ip || "" }),
+    ]);
     const claudeTrace = trace.ok ? mergeTraceMeta(trace, meta) : null;
-    const result = evaluateCheck({ overseas, claudeTrace, webrtc, dns, claude: targets, local });
+    const result = evaluateCheck({ overseas, claudeTrace, webrtc: webrtcInfo, dns, claude: targets, local });
     report = { trace, claudeTrace, targets, result, policy, at: Date.now() };
     await ext.storage.local.set({ report });
     if (granted) await syncMonitor(trace);

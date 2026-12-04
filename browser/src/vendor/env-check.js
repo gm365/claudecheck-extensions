@@ -595,6 +595,27 @@ export async function lookupIpMetadata(ip, timeoutMs = 4500) {
   return null;
 }
 
+/**
+ * 给 WebRTC 暴露的公网地址补归属（最多 2 个，跳过 Claude 出口本身），
+ * 用于区分「真实宽带 IP 泄露」与「STUN/UDP 走了另一个代理节点」。
+ */
+export async function enrichWebRTC(webrtc, { exitIp = "", timeoutMs = 3500 } = {}) {
+  const ips = (webrtc?.publicIps || []).filter((ip) => ip && ip !== exitIp).slice(0, 2);
+  if (ips.length === 0) return webrtc;
+  const metas = await Promise.all(ips.map((ip) => lookupIpMetadata(ip, timeoutMs).catch(() => null)));
+  const publicMeta = {};
+  ips.forEach((ip, i) => {
+    if (metas[i]) publicMeta[ip] = metas[i];
+  });
+  return { ...webrtc, publicMeta };
+}
+
+function isHostedNetwork(meta) {
+  if (!meta) return false;
+  if (meta.isDatacenter === true || meta.isVpn === true || meta.isProxy === true) return true;
+  return matchDatacenterByOrgOrAsn(meta.asn, meta.org) || matchTransitIspByOrgOrAsn(meta.asn, meta.org);
+}
+
 export function probeWebRTC(timeoutMs = 3800) {
   if (typeof window === "undefined") {
     return Promise.resolve({ supported: false, blocked: false, publicIps: [], localIps: [], mdnsCount: 0, srflxCount: 0 });
@@ -1105,7 +1126,37 @@ export function evaluateCheck({
       netTags.push({ label: "WebRTC 已禁用", tone: "ok" });
     } else {
       const exposedPublic = (webrtc.publicIps || []).filter((ip) => ip !== activeNet?.ip);
-      if (exposedPublic.length > 0) {
+      const exposedMeta = exposedPublic.map((ip) => webrtc.publicMeta?.[ip] || null);
+      const exposedRestricted = exposedMeta.some((m) => m && BLOCKED_COUNTRIES.has(String(m.country || "").toUpperCase()));
+      // 暴露地址全部查到归属且都属于机房 / 骨干网：是另一个代理节点，不是真实宽带 IP
+      const viaOtherNode = exposedPublic.length > 0 && exposedMeta.every((m) => isHostedNetwork(m));
+      const nodeLabels = viaOtherNode
+        ? [...new Set(exposedMeta.map((m) => [countryLabel(m.country, m.countryName), m.org || (m.asn ? `AS${m.asn}` : "")].filter(Boolean).join(" · ")))]
+        : [];
+      if (viaOtherNode && exposedRestricted) {
+        score = 10;
+        status = "err";
+        value = `暴露受限地区代理节点：${nodeLabels.slice(0, 2).join("；")}`;
+        detail = `STUN 返回的地址（${exposedPublic.slice(0, 2).join(", ")}）不是你的真实宽带 IP，而是 WebRTC 的 UDP 流量走了受限地区的代理节点；网页可通过 WebRTC 看到这个地址，与 Claude 出口不一致。`;
+        netTags.push({ label: "WebRTC 经受限节点", tone: "err" });
+        fixes.push({
+          severity: "err",
+          title: "让 WebRTC 不再经受限地区节点",
+          body: "在代理客户端把 STUN（UDP 3478 / 19302）或整体 UDP 流量指向与 Claude 相同的策略组，或在浏览器限制 WebRTC 只走代理。",
+        });
+      } else if (viaOtherNode) {
+        const labels = nodeLabels;
+        score = 4;
+        status = "warn";
+        value = `经其他代理节点：${labels.slice(0, 2).join("；")}`;
+        detail = `STUN 返回的地址（${exposedPublic.slice(0, 2).join(", ")}）属于代理机房或骨干网段，不是你的真实宽带 IP；只是 WebRTC 的 UDP 流量走了与 Claude 不同的节点。`;
+        netTags.push({ label: "WebRTC 出口不一致", tone: "warn" });
+        fixes.push({
+          severity: "warn",
+          title: "让 WebRTC 与 Claude 走同一出口（可选）",
+          body: "这不是真实 IP 泄露。若希望网页看到的地址完全一致，可让 STUN（UDP 3478 / 19302）走与 Claude 相同的策略组，或在浏览器限制 WebRTC 只走代理。",
+        });
+      } else if (exposedPublic.length > 0) {
         score = 16;
         status = "err";
         value = `暴露公网 IP：${exposedPublic.slice(0, 2).join(", ")}`;
@@ -1173,7 +1224,28 @@ export function evaluateCheck({
       netTags.push({ label: "DNS 未回传", tone: "info" });
     } else {
       const blockedServers = servers.filter((s) => BLOCKED_COUNTRIES.has(String(s.country || "").toUpperCase()));
-      if (blockedServers.length > 0) {
+      // trace / 关键词探针证实 Claude 走独立分流（出口与通用海外出口不同且位于支持地区）：
+      // 测试用随机域名没有命中 Claude 规则，它走国内 DNS 不代表 claude.ai 的解析也走国内 DNS
+      const claudeSplit =
+        (exitMode === "claude_trace" || exitMode === "claude_keyword") &&
+        Boolean(activeNet?.ip) &&
+        Boolean(overseas?.ok && overseas.ip) &&
+        overseas.ip !== activeNet.ip &&
+        !BLOCKED_COUNTRIES.has(exitCountry);
+      if (blockedServers.length > 0 && claudeSplit) {
+        score = 5;
+        status = "warn";
+        const blockedRegions = [...new Set(blockedServers.map((s) => countryLabel(s.country, s.countryName)))];
+        value = `普通域名经${blockedRegions.slice(0, 2).join(" / ")} DNS（${blockedServers.length}/${servers.length}）`;
+        detail =
+          "测试用的随机域名没有命中你的 Claude 分流规则，被代理客户端交给国内 DNS 解析（常见于 GEOIP、IP-CIDR 等 IP 规则需要先解析域名）。已确认 Claude 走独立分流，claude.ai、anthropic.com 由域名规则直接交给远程节点，解析不经国内 DNS。";
+        netTags.push({ label: "普通域名国内 DNS", tone: "warn" });
+        fixes.push({
+          severity: "warn",
+          title: "让 IP 规则不再触发本地解析（可选）",
+          body: "如希望所有域名都不经国内 DNS：给 GEOIP、IP-CIDR 等 IP 规则加 no-resolve，或把 dns-server 换成海外加密 DNS；同时保持 Claude 相关域名规则排在所有 IP 规则之前。",
+        });
+      } else if (blockedServers.length > 0) {
         score = 14;
         status = "err";
         const blockedRegions = [...new Set(blockedServers.map((s) => countryLabel(s.country, s.countryName)))];
