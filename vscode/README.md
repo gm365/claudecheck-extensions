@@ -4,7 +4,7 @@
 
 浏览器测出来安全，不代表 Claude Code 也安全：终端默认不走系统代理，Claude Code 只认 `HTTPS_PROXY` / `HTTP_PROXY`，不支持 SOCKS，也不读 `ALL_PROXY`。ClaudeCheck 还原 Claude Code 的代理配置，沿同一条路径发出探测请求，测到的就是它真正走的线路。
 
-![ClaudeCheck 报告（深色主题）](images/report-dark.png)
+![ClaudeCheck 报告（深色主题）](https://raw.githubusercontent.com/gm365/claudecheck-extensions/main/vscode/images/report-dark.png)
 
 ## 检测什么
 
@@ -18,7 +18,7 @@
 
 命中项按严重程度排序，并给出能照做的修改方法，例如在 `~/.claude/settings.json` 的 `env` 里写 `HTTPS_PROXY` 或 `TZ`。
 
-![ClaudeCheck 报告（浅色主题）](images/report-light.png)
+![ClaudeCheck 报告（浅色主题）](https://raw.githubusercontent.com/gm365/claudecheck-extensions/main/vscode/images/report-light.png)
 
 ## 使用
 

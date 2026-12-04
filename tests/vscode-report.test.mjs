@@ -57,3 +57,13 @@ test("loopback proxy examples are not masked, public IPs are", () => {
   const html = renderReport({ ...report, fixes: [{ severity: "warn", title: "t", body: "写 HTTPS_PROXY=http://127.0.0.1:7890，出口 203.0.113.9" }] }, { nonce: "n" });
   assert.match(html, /<span class="m">写 HTTPS_PROXY=http:\/\/127\.0\.0\.1:7890，出口 203\.0\.\*\.\*<\/span>/);
 });
+
+test("marketplace README uses absolute image URLs (vsce drops repository.directory when rewriting)", () => {
+  const readme = fs.readFileSync(path.join(root, "vscode/README.md"), "utf8");
+  const imgs = [...readme.matchAll(/!\[[^\]]*\]\(([^)]+)\)/g)].map((m) => m[1]);
+  assert.ok(imgs.length >= 2);
+  for (const u of imgs) {
+    assert.match(u, /^https:\/\/raw\.githubusercontent\.com\/gm365\/claudecheck-extensions\/main\/vscode\/images\/[\w-]+\.png$/);
+    assert.ok(fs.existsSync(path.join(root, "vscode/images", path.basename(u))), `missing ${u}`);
+  }
+});

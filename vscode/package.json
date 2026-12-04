@@ -2,7 +2,7 @@
   "name": "claudecheck",
   "displayName": "ClaudeCheck - Claude Code 环境与 IP 风险自检",
   "description": "按 Claude Code 的代理规则读取 claude.ai 真实出口，检测 IP 类型、DNS、Anthropic 域名状态码、代理配置与本机时区，状态栏显示出口国家。",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publisher": "gm365",
   "license": "MIT",
   "type": "module",

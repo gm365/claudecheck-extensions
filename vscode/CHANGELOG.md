@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1
+
+- 修复插件详情页截图无法显示（README 图片改为完整地址）。
+
 ## 0.1.0
 
 - 首个版本：按 Claude Code 的代理规则（settings.json env、HTTPS_PROXY、NO_PROXY）读取 claude.ai 真实出口。
