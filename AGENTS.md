@@ -1,6 +1,6 @@
 # AGENTS.md
 
-ClaudeCheck 浏览器插件（`browser/`，MV3 零构建）与后续 VS Code 插件（`vscode/`，规划中）。方案与进度：`~/Documents/GitHub/tgAICrawl/docs/plans/claude-check-extensions.md`。
+ClaudeCheck 浏览器插件（`browser/`，MV3 零构建）与 VS Code 插件（`vscode/`，零依赖，CommonJS 入口 + ESM 模块）。方案与进度：`~/Documents/GitHub/tgAICrawl/docs/plans/claude-check-extensions.md`。
 
 ## 必须遵守
 
@@ -11,6 +11,8 @@ ClaudeCheck 浏览器插件（`browser/`，MV3 零构建）与后续 VS Code 插
 - **不自动检测**：打开弹窗只展示 `storage.local` 里的上次报告，检测必须由用户点击触发；后台巡检只读 trace。
 - **双引擎 manifest**：源 `browser/manifest.json` 同时保留 `background.service_worker` 与 `background.scripts`，商店包由 `scripts/package-browser.mjs` 各自裁剪。
 - **安全**：弹窗渲染第三方返回的文本只用 `textContent`，禁止 `innerHTML`。
+- **VS Code 插件**：`vscode/shared/` 是 `browser/src` 的副本，只能 `npm run sync-vscode` 更新（哈希测试守卫）；`vscode` API 只在 `src/extension.cjs` 里用，检测逻辑放 ESM 模块便于单测。读 Claude Code settings 只取 `vscode/src/proxy.js` 的 `ENV_WHITELIST`，禁止读取或展示 Key / Token。启动时不发网络请求，巡检默认关闭。
+- **VS Code 集成测试**：`npm run vscode:test`；在 Electron 应用的终端里须先 `env -u ELECTRON_RUN_AS_NODE`（脚本已处理），装 vsix 用 `.../Contents/Resources/app/bin/code`，别直接调 GUI 主程序（会挂住）。
 - 新增依赖须选发布满 7 天的版本。
 
 ## 验证

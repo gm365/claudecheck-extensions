@@ -1,6 +1,6 @@
 # ClaudeCheck 插件
 
-ClaudeCheck 的浏览器插件（Chrome / Edge / Firefox，Manifest V3），VS Code 插件在规划中。用来自检访问 Claude 时的真实出口、IP 类型、WebRTC / DNS 泄露和本机指纹。
+ClaudeCheck 的浏览器插件（Chrome / Edge / Firefox，Manifest V3）与 VS Code 插件（`vscode/`，同时发布到 Open VSX，覆盖 Cursor、Windsurf 等编辑器）。用来自检访问 Claude 时的真实出口、IP 类型、WebRTC / DNS 泄露和本机指纹。
 
 检测引擎来自开源项目 [gm365/ClaudeCheck](https://github.com/gm365/ClaudeCheck)，评分口径与网页版一致：网络与本地两个维度，各 0–100 分，越低越安全。
 
@@ -17,6 +17,10 @@ ClaudeCheck 的浏览器插件（Chrome / Edge / Firefox，Manifest V3），VS C
 完整网页版检测：<https://shuita.xyz/check>
 
 打开弹窗不会自动检测，只展示上次结果；点「开始检测」或「重新检测」才会发请求。
+
+## VS Code 插件
+
+浏览器测出来安全，不代表 Claude Code 也安全：终端默认不走系统代理，Claude Code 只认 `HTTPS_PROXY` / `HTTP_PROXY`。VS Code 插件按 Claude Code 的规则还原代理（`~/.claude/settings.json` 的 `env`、项目设置、环境变量），沿同一条路径读取 claude.ai 出口、IP 类型、DNS、Anthropic 域名状态码和本机时区，状态栏显示出口国家。详见 [vscode/README.md](./vscode/README.md)，发布流程见 [docs/store/vscode.md](./docs/store/vscode.md)。
 
 ## 权限说明
 
@@ -60,6 +64,8 @@ npm run package        # 输出 dist/ 下的 Chromium 与 Firefox 两个 ZIP
 npm run icons          # 重新生成图标
 npm run sync-engine    # 从 ../ClaudeCheck 同步检测引擎
 npm run store-assets   # 用演示数据渲染商店截图、宣传图和演示视频（需 Chrome Canary 与 ffmpeg）
+npm run vscode:test    # 在本机 VS Code 里跑 VS Code 插件集成测试
+npm run vscode:package # 输出 dist/claudecheck-<版本>.vsix
 ```
 
 `browser/src/vendor/env-check.js` 是从 ClaudeCheck 同步过来的，**不要在本仓库直接修改**：先改上游并提交，再运行 `npm run sync-engine`。测试会校验文件哈希。

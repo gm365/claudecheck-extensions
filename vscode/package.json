@@ -1,0 +1,91 @@
+{
+  "name": "claudecheck",
+  "displayName": "ClaudeCheck - Claude Code 环境与 IP 风险自检",
+  "description": "按 Claude Code 的代理规则读取 claude.ai 真实出口，检测 IP 类型、DNS、Anthropic 域名状态码、代理配置与本机时区，状态栏显示出口国家。",
+  "version": "0.1.0",
+  "publisher": "gm365",
+  "license": "MIT",
+  "type": "module",
+  "icon": "icon.png",
+  "homepage": "https://shuita.xyz/check",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/gm365/claudecheck-extensions.git",
+    "directory": "vscode"
+  },
+  "bugs": {
+    "url": "https://github.com/gm365/claudecheck-extensions/issues"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "AI",
+    "Other"
+  ],
+  "keywords": [
+    "claude",
+    "claude code",
+    "anthropic",
+    "proxy",
+    "https_proxy",
+    "ip",
+    "dns leak",
+    "network"
+  ],
+  "main": "./src/extension.cjs",
+  "extensionKind": [
+    "workspace",
+    "ui"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": false
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "claudecheck.runCheck",
+        "title": "运行 Claude Code 环境检测",
+        "category": "ClaudeCheck"
+      },
+      {
+        "command": "claudecheck.showReport",
+        "title": "打开检测报告",
+        "category": "ClaudeCheck"
+      }
+    ],
+    "configuration": {
+      "title": "ClaudeCheck",
+      "properties": {
+        "claudecheck.monitor.interval": {
+          "type": "number",
+          "enum": [
+            0,
+            15,
+            30,
+            60
+          ],
+          "enumDescriptions": [
+            "关闭（默认）",
+            "每 15 分钟",
+            "每 30 分钟",
+            "每 60 分钟"
+          ],
+          "default": 0,
+          "markdownDescription": "后台巡检间隔（分钟）。开启后按 Claude Code 的代理规则定时读取 `claude.ai/cdn-cgi/trace`，出口进入受限地区或国家变化时提醒。"
+        },
+        "claudecheck.statusBar.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "在状态栏显示 Claude Code 出口国家。"
+        }
+      }
+    }
+  }
+}
