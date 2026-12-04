@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ClaudeCheck</title>
+    <link rel="stylesheet" href="src/popup.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand">
+        <img src="icons/icon-32.png" width="20" height="20" alt="" />
+        <div>
+          <strong>ClaudeCheck</strong>
+          <span>Claude 环境与 IP 风险自检</span>
+        </div>
+      </div>
+      <button id="rescan" class="btn" type="button">重新检测</button>
+    </header>
+
+    <section id="perm" class="card perm" hidden>
+      <p>需要授权访问 claude.ai 与 anthropic.com，才能读取 Claude 的真实出口和域名状态码。</p>
+      <button id="grant" class="btn btn-primary" type="button">授权并检测</button>
+    </section>
+
+    <main id="app" aria-live="polite">
+      <section class="card loading">正在读取 Claude 真实出口…</section>
+    </main>
+
+    <section class="card settings">
+      <label class="row">
+        <span>后台巡检出口</span>
+        <select id="monitor"></select>
+      </label>
+      <label class="row">
+        <span>出口异常时发送系统通知</span>
+        <input id="notify" type="checkbox" />
+      </label>
+      <p class="hint">巡检只请求 claude.ai/cdn-cgi/trace；出口进入受限地区或国家变化时，工具栏图标显示国家代码。</p>
+    </section>
+
+    <footer class="foot">
+      <a href="https://shuita.xyz/check" target="_blank" rel="noopener">完整网页报告 ↗</a>
+      <a href="https://github.com/gm365/claudecheck-extensions" target="_blank" rel="noopener">开源代码</a>
+      <span>结果只存本机</span>
+    </footer>
+
+    <script type="module" src="src/popup.js"></script>
+  </body>
+</html>
