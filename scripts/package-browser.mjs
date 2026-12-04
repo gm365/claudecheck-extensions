@@ -10,26 +10,21 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const browserDir = path.join(root, "browser");
 export const PACKAGE_ENTRIES = ["manifest.json", "popup.html", "icons", "src"];
 
-export const FIREFOX_GECKO_SETTINGS = {
-  id: "claudecheck@gm365",
-  strict_min_version: "142.0",
-  data_collection_permissions: {
-    required: ["none"],
-  },
-};
+/**
+ * 源 manifest 同时写 background.service_worker（Chromium）与 background.scripts（Firefox），
+ * 方便两边直接载入 browser/ 调试；打包时各删掉对方的字段，商店包保持干净。
+ */
+export function buildChromiumManifest(manifest) {
+  const next = structuredClone(manifest);
+  next.background = { service_worker: next.background.service_worker, type: next.background.type || "module" };
+  delete next.browser_specific_settings;
+  return next;
+}
 
-/** Chromium MV3 manifest → Firefox MV3：service_worker 改为 background.scripts，并注入 gecko 设置。 */
 export function buildFirefoxManifest(manifest) {
   const next = structuredClone(manifest);
-  next.background = {
-    scripts: [next.background?.service_worker || "src/background.js"],
-    type: next.background?.type || "module",
-  };
+  next.background = { scripts: next.background.scripts, type: next.background.type || "module" };
   delete next.minimum_chrome_version;
-  next.browser_specific_settings = {
-    ...(next.browser_specific_settings || {}),
-    gecko: structuredClone(FIREFOX_GECKO_SETTINGS),
-  };
   return next;
 }
 
@@ -55,7 +50,7 @@ function main() {
   const manifest = JSON.parse(fs.readFileSync(path.join(browserDir, "manifest.json"), "utf8"));
   const dist = path.join(root, "dist");
   fs.mkdirSync(dist, { recursive: true });
-  zipStage(manifest, path.join(dist, `claudecheck-chromium-v${manifest.version}.zip`));
+  zipStage(buildChromiumManifest(manifest), path.join(dist, `claudecheck-chromium-v${manifest.version}.zip`));
   zipStage(buildFirefoxManifest(manifest), path.join(dist, `claudecheck-firefox-v${manifest.version}.zip`));
 }
 

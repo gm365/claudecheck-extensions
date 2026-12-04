@@ -21,11 +21,35 @@
       "48": "icons/icon-48.png"
     }
   },
-  "permissions": ["storage", "alarms"],
-  "optional_permissions": ["privacy", "notifications"],
-  "host_permissions": ["https://claude.ai/*", "https://api.anthropic.com/*", "https://www.anthropic.com/*"],
+  "permissions": [
+    "storage",
+    "alarms"
+  ],
+  "optional_permissions": [
+    "privacy",
+    "notifications"
+  ],
+  "host_permissions": [
+    "https://claude.ai/*",
+    "https://api.anthropic.com/*",
+    "https://www.anthropic.com/*"
+  ],
   "background": {
     "service_worker": "src/background.js",
+    "scripts": [
+      "src/background.js"
+    ],
     "type": "module"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "claudecheck@gm365",
+      "strict_min_version": "142.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
+    }
   }
 }

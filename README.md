@@ -10,11 +10,13 @@ ClaudeCheck 的浏览器插件（Chrome / Edge / Firefox，Manifest V3），VS C
 
 - **直接读 `claude.ai/cdn-cgi/trace`**：插件的请求和你访问 claude.ai 走同一条代理路由（包括 PAC、SwitchyOmega），测到的就是 Claude 的真实出口，不依赖 `DOMAIN-KEYWORD,claude` 分流规则，也不用手动粘贴 trace。
 - **拿到真实 HTTP 状态码**：分别显示 `claude.ai`、`api.anthropic.com`、`www.anthropic.com` 的状态码和延迟。
-- **后台巡检**：默认每 30 分钟读一次 trace。出口进入受限地区时，工具栏图标显示红色国家代码；国家发生变化时显示琥珀色，打开弹窗后清除。系统通知需要手动开启。
+- **后台巡检**：默认每 30 分钟读一次 trace（可在弹窗底部关闭）。出口进入受限地区时，工具栏图标显示红色国家代码；国家发生变化时显示琥珀色，打开弹窗后清除。系统通知需要手动开启。
 
 另外提供 WebRTC 一键修复：把浏览器的 WebRTC 策略设为「只走代理」（`disable_non_proxied_udp`），可随时恢复默认。
 
 完整网页版检测：<https://shuita.xyz/check>
+
+打开弹窗不会自动检测，只展示上次结果；点「开始检测」或「重新检测」才会发请求。
 
 ## 权限说明
 
@@ -44,7 +46,9 @@ ClaudeCheck 的浏览器插件（Chrome / Edge / Firefox，Manifest V3），VS C
 1. 打开 `chrome://extensions`（Edge 为 `edge://extensions`），开启「开发者模式」。
 2. 点「加载已解压的扩展程序」，选择本仓库的 `browser/` 目录。
 
-Firefox：打开 `about:debugging#/runtime/this-firefox` →「临时载入附加组件」，选择 `browser/manifest.json`。
+Firefox：打开 `about:debugging`，点左侧 **This Firefox** → **Load Temporary Add-on…**，选择 `browser/manifest.json`。
+
+源 manifest 同时写了 `background.service_worker`（Chromium）和 `background.scripts`（Firefox），两边都能直接载入；`npm run package` 打出的商店包只保留各自需要的字段。
 
 ## 开发
 

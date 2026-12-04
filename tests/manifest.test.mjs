@@ -4,7 +4,7 @@ import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { buildFirefoxManifest, FIREFOX_GECKO_SETTINGS } from "../scripts/package-browser.mjs";
+import { buildChromiumManifest, buildFirefoxManifest } from "../scripts/package-browser.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const manifest = JSON.parse(fs.readFileSync(path.join(root, "browser/manifest.json"), "utf8"));
@@ -50,11 +50,17 @@ test("popup renders untrusted text via textContent, never innerHTML", () => {
   assert.equal(/innerHTML|insertAdjacentHTML|outerHTML/.test(popup), false);
 });
 
-test("Firefox manifest converts service worker and keeps source immutable", () => {
+test("source manifest loads unpacked in both engines; store builds keep only their own background key", () => {
+  assert.deepEqual(manifest.background, { service_worker: "src/background.js", scripts: ["src/background.js"], type: "module" });
+  assert.equal(manifest.browser_specific_settings.gecko.id, "claudecheck@gm365");
+  assert.equal(manifest.browser_specific_settings.gecko.strict_min_version, "142.0");
   const snapshot = JSON.stringify(manifest);
+  const cr = buildChromiumManifest(manifest);
   const ff = buildFirefoxManifest(manifest);
   assert.equal(JSON.stringify(manifest), snapshot);
+  assert.deepEqual(cr.background, { service_worker: "src/background.js", type: "module" });
+  assert.equal("browser_specific_settings" in cr, false);
   assert.deepEqual(ff.background, { scripts: ["src/background.js"], type: "module" });
-  assert.deepEqual(ff.browser_specific_settings.gecko, FIREFOX_GECKO_SETTINGS);
   assert.equal("minimum_chrome_version" in ff, false);
+  assert.deepEqual(ff.browser_specific_settings, manifest.browser_specific_settings);
 });
