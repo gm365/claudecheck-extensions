@@ -1,6 +1,6 @@
 # ClaudeCheck for VS Code 发布手册
 
-> 状态（2026-12-04）：Open VSX 已上线 v0.1.0 <https://open-vsx.org/extension/gm365/claudecheck>；命名空间认领 issue：<https://github.com/EclipseFdn/open-vsx.org/issues/16728>（Option 3，待补 Claim evidence）。VS Code Marketplace 待建发布者。
+> 状态（2026-12-04）：Open VSX 已上线 v0.1.1 <https://open-vsx.org/extension/gm365/claudecheck>；命名空间认领 issue：<https://github.com/EclipseFdn/open-vsx.org/issues/16728>（Option 3，待补 Claim evidence）。VS Code Marketplace 待建发布者。
 
 适用版本：v0.1.0（`vscode/`）。同一个 `.vsix` 发布到 **VS Code Marketplace**（VS Code）和 **Open VSX**（Cursor、Windsurf、VSCodium、Kiro 等分支）。
 
@@ -10,7 +10,7 @@
 npm test                 # 单测（代理还原、检测编排、报告转义、共享代码一致性）
 npm run vscode:test      # 在本机 VS Code 里跑集成测试（VS Code 需未运行，会短暂弹窗）
 npm run vscode:assets    # 重新渲染 vscode/images/ 详情页截图（演示数据）
-npm run vscode:package   # 输出 dist/claudecheck-0.1.0.vsix
+npm run vscode:package   # 输出 dist/claudecheck-0.1.1.vsix
 ```
 
 改了 `browser/src/vendor/env-check.js`、`lib/monitor.js`、`lib/probes.js` 后必须 `npm run sync-vscode`（`npm run sync-engine` 已自动带上），否则测试拦截。
@@ -32,7 +32,7 @@ npm run vscode:package   # 输出 dist/claudecheck-0.1.0.vsix
 ## 三、VS Code Marketplace
 
 1. **创建发布者**（站长）：用 Microsoft 账号打开 <https://marketplace.visualstudio.com/manage>，创建发布者，**ID 填 `gm365`**（必须与 `package.json` 的 `publisher` 一致；被占用就换一个 ID，并告诉 Devin 同步修改 `publisher`）。显示名称建议用中立的 `ClaudeCheck`。
-2. **上传**（站长）：在发布者页面点 **New extension → Visual Studio Code**，上传 `dist/claudecheck-0.1.0.vsix`。网页上传不需要 Personal Access Token。
+2. **上传**（站长）：在发布者页面点 **New extension → Visual Studio Code**，上传 `dist/claudecheck-0.1.1.vsix`。网页上传不需要 Personal Access Token。
 3. 审核通常几分钟到几小时，通过后地址为 `https://marketplace.visualstudio.com/items?itemName=gm365.claudecheck`。
 
 以后发新版本可在同一页面点「Update」上传新的 `.vsix`。
