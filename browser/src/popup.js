@@ -73,14 +73,23 @@ function ago(ts) {
 
 // ---------------- 检测 ----------------
 
+/** 只能直接挂在用户点击上：Firefox 要求 permissions.request 前没有任何 await，否则抛错。 */
 async function startScan() {
   if (scanning) return;
-  // Firefox 要求 permissions.request 直接处在用户手势里，前面不能有 await；已授权时立即返回 true、不弹窗
-  const granted = await ext.permissions.request({ origins: HOST_ORIGINS }).catch(() => false);
+  // 已授权时立即返回 true、不弹窗；万一不在手势内抛错，退回查询现有授权，不能误判为未授权
+  const granted = await ext.permissions
+    .request({ origins: HOST_ORIGINS })
+    .catch(() => ext.permissions.contains({ origins: HOST_ORIGINS }));
   await scan(granted);
 }
 
+/** 非点击触发的重测（如 WebRTC 修复之后）：只查询授权，不申请。 */
+async function rescan() {
+  await scan(await ext.permissions.contains({ origins: HOST_ORIGINS }));
+}
+
 async function scan(granted) {
+  if (scanning) return;
   scanning = true;
   document.body.classList.add("scanning");
   render();
@@ -123,12 +132,12 @@ async function fixWebRTC() {
   const ok = await ext.permissions.request({ permissions: ["privacy"] });
   if (!ok) return;
   await ext.privacy.network.webRTCIPHandlingPolicy.set({ value: "disable_non_proxied_udp" });
-  await startScan();
+  await rescan();
 }
 
 async function restoreWebRTC() {
   await ext.privacy.network.webRTCIPHandlingPolicy.clear({});
-  await startScan();
+  await rescan();
 }
 
 // ---------------- 视图 ----------------
@@ -186,6 +195,9 @@ function hero() {
       h("div", { class: "verdict" }, h("i", { class: "pulse" }), "读不到 Claude 出口"),
       routeLine("err", "?", { broken: true }),
       h("p", { class: "note" }, TRACE_ERROR[trace.error] || `claude.ai 返回异常（${trace.error}）。`),
+      trace.error === "permission"
+        ? h("button", { class: "btn btn-primary", type: "button", onclick: startScan }, "授权并重新检测")
+        : null,
       result.activeNet ? h("p", { class: "muted" }, `下方评分暂用${result.exitModeLabel}估算，不代表 Claude 的实际出口。`) : null,
     );
   }

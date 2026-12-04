@@ -64,3 +64,20 @@ test("source manifest loads unpacked in both engines; store builds keep only the
   assert.equal("minimum_chrome_version" in ff, false);
   assert.deepEqual(ff.browser_specific_settings, manifest.browser_specific_settings);
 });
+
+test("every permissions.request is the first await of its async function (Firefox user-gesture rule)", () => {
+  const src = fs.readFileSync(path.join(root, "browser/src/popup.js"), "utf8");
+  const calls = [...src.matchAll(/permissions\s*\.request\(/g)];
+  assert.ok(calls.length >= 3);
+  for (const m of calls) {
+    const before = src.slice(0, m.index);
+    const fnStart = Math.max(before.lastIndexOf("async function"), before.lastIndexOf("async ("), before.lastIndexOf("async()"));
+    assert.ok(fnStart >= 0, "permissions.request must live in an async function");
+    const prelude = before.slice(fnStart).replace(/\/\/.*$/gm, "");
+    const awaits = prelude.match(/\bawait\b/g) || [];
+    assert.ok(awaits.length <= 1, `await before permissions.request near: ${src.slice(m.index - 80, m.index + 30)}`);
+  }
+  assert.equal(/onclick:\s*rescan|addEventListener\("click",\s*rescan/.test(src), false, "click handlers must use startScan");
+  // startScan 内部调用 permissions.request，只能作为点击处理函数传入，不能在其他 await 之后被直接调用
+  assert.deepEqual(src.match(/\bstartScan\(/g), ["startScan("], "startScan may only be referenced as a click handler");
+});
