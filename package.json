@@ -17,6 +17,8 @@
     "sync-vscode": "node scripts/sync-vscode-shared.mjs",
     "vscode:assets": "node scripts/store-assets/vscode-preview.mjs",
     "vscode:package": "cd vscode && npx -y @vscode/vsce@4.1.1 package --no-dependencies -o ../dist/",
-    "vscode:test": "bash scripts/vscode-integration.sh"
+    "vscode:test": "bash scripts/vscode-integration.sh",
+    "vscode:publish-ovsx": "node scripts/publish-ovsx.mjs",
+    "vscode:create-namespace": "node scripts/publish-ovsx.mjs --create-namespace"
   }
 }

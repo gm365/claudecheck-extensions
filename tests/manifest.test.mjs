@@ -91,3 +91,22 @@ test("popup never passes possibly-null blocks straight to replaceChildren", () =
     if (/todoBlock\(\)|hostsBlock\(\)/.test(args)) assert.match(args, /\.filter\(Boolean\)/, "null blocks render as the text 'null'");
   }
 });
+
+test(".env holding the Open VSX token is ignored by git and never packaged", async () => {
+  const { execFileSync } = await import("node:child_process");
+  const ignored = (f) => {
+    try {
+      execFileSync("git", ["check-ignore", "-q", f], { cwd: root });
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  assert.equal(ignored(".env"), true);
+  assert.equal(ignored(".env.local"), true);
+  assert.equal(ignored(".env.example"), false);
+  const { PACKAGE_ENTRIES } = await import("../scripts/package-browser.mjs");
+  assert.equal(PACKAGE_ENTRIES.some((e) => e.startsWith(".env")), false);
+  const { parseDotenv } = await import("../scripts/publish-ovsx.mjs");
+  assert.deepEqual(parseDotenv("# c\nOVSX_PAT = 'abc'\nOVSX_NAMESPACE=gm365\n"), { OVSX_PAT: "abc", OVSX_NAMESPACE: "gm365" });
+});

@@ -1,3 +1,7 @@
 node_modules/
 dist/
 .DS_Store
+# 本机密钥（Open VSX 令牌等），绝不提交
+.env
+.env.*
+!.env.example

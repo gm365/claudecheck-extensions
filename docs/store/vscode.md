@@ -40,13 +40,13 @@ npm run vscode:package   # 输出 dist/claudecheck-0.1.0.vsix
 1. **登录**（站长）：在 <https://open-vsx.org> 用 GitHub 账号 `gm365` 登录。
 2. **签署发布协议**（站长）：在用户设置里关联 Eclipse 账号，并签署 Publisher Agreement（一次性）。
 3. **生成令牌**（站长）：用户设置 → Access Tokens → 生成。**令牌不要贴进对话或提交进仓库**。
-4. **创建命名空间并发布**（站长在终端运行，令牌只放在环境变量里）：
+4. **把令牌写进本仓库的 `.env`**（站长）：仓库根目录已有 `.env`（权限 600，已被 `.gitignore` 忽略，不会进入 git、浏览器插件包或 vsix）。用编辑器打开，填 `OVSX_PAT=<令牌>`；`OVSX_NAMESPACE` 保持 `gm365`。发布脚本只从这个文件读令牌，经环境变量传给 ovsx，不会用到 `ovsx login` 里存的其他账号。
+5. **校验、建命名空间、发布**：
 
 ```bash
-export OVSX_PAT=<你的令牌>            # 只在本机终端设置
-cd ~/Documents/GitHub/claudecheck-extensions
-npx -y ovsx@1.4.0 create-namespace gm365 -p "$OVSX_PAT"     # 首次发布才需要
-npx -y ovsx@1.4.0 publish dist/claudecheck-0.1.0.vsix -p "$OVSX_PAT"
+npm run vscode:publish-ovsx -- --check   # 只校验：令牌能否发布到 gm365（用错账号会在这一步拦下）
+npm run vscode:create-namespace          # 仅首次：命名空间 gm365 还不存在时
+npm run vscode:package && npm run vscode:publish-ovsx
 ```
 
 发布后地址为 `https://open-vsx.org/extension/gm365/claudecheck`。命名空间默认未验证，可在 Open VSX 申请认领 `gm365` 命名空间（提交 GitHub issue），获得「已验证」标识。
